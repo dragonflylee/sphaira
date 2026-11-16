@@ -15,12 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        preset: [Release]
+        preset: [Release,Lite]
     runs-on: ${{ matrix.os }}
     container: devkitpro/devkita64:latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Update packages
       run: |
@@ -30,16 +30,22 @@ jobs:
     - name: Silence all git safe directory warnings
       run: git config --system --add safe.directory '*'
 
-    - name: Checkout latest libnx commit
-      run: |
-        git clone --recurse-submodules https://github.com/switchbrew/libnx.git
+    - name: Checkout libnx
+      uses: actions/checkout@v7
+      with:
+        repository: switchbrew/libnx
+        ref: b156b4774fb2df7b93402169509266da7547fc4c
+        path: libnx
 
     - name: Checkout custom iosupport branch newlib commit
-      run: |
-        git clone https://github.com/R-YaTian/newlib.git -b iosupport
+      uses: actions/checkout@v7
+      with:
+        repository: R-YaTian/newlib
+        ref: iosupport
+        path: newlib
 
     # fetch latest cmake
-    - uses: lukka/get-cmake@v4.4.2
+    - uses: lukka/get-cmake@v4.5.1
 
     - name: Set workspace permissions
       run: chmod 777 -R "$GITHUB_WORKSPACE"
@@ -62,7 +68,7 @@ jobs:
 
     - name: Deploy
       if: ${{ github.event_name != 'pull_request' && github.event.action != 'unassigned' }}
-      uses: actions/upload-artifact@master
+      uses: actions/upload-artifact@v7
       with:
         name: sphaira-${{ matrix.preset }}
         path: build/${{ matrix.preset }}/sphaira.nro
@@ -73,7 +79,7 @@ jobs:
     container: devkitpro/devkita64:latest
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
 
     - name: Update packages
       run: |
@@ -84,7 +90,7 @@ jobs:
       run: git config --system --add safe.directory '*'
 
     # fetch latest cmake
-    - uses: lukka/get-cmake@v4.4.2
+    - uses: lukka/get-cmake@v4.5.1
 
     - name: Install the Switch 2 devkit and drako3d
       run: sh tools/switch2/setup.sh
@@ -97,7 +103,7 @@ jobs:
 
     - name: Deploy
       if: ${{ github.event_name != 'pull_request' && github.event.action != 'unassigned' }}
-      uses: actions/upload-artifact@master
+      uses: actions/upload-artifact@v7
       with:
         name: sphaira-Switch2
         path: build/Switch2/sphaira.nro

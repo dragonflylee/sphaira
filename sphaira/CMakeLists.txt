@@ -775,6 +775,9 @@ target_include_directories(libnxtc PUBLIC ${libnxtc_SOURCE_DIR}/include ${zlib_i
 find_library(minizip_lib minizip REQUIRED)
 find_path(minizip_inc minizip REQUIRED)
 
+if (MINGW OR MSYS)
+    set(PKG_CONFIG_ARGN "--dont-define-prefix" CACHE STRING "" FORCE)
+endif()
 find_package(CURL REQUIRED)
 find_library(mbedcrypto_lib mbedcrypto REQUIRED)
 
