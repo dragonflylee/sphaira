@@ -121,6 +121,7 @@ public:
     bool error{};
     bool finished{};
     bool started{};
+    bool is_upload{};
 
 private:
     Thread thread{};
@@ -192,7 +193,7 @@ struct MountCurlDevice : MountDevice {
     virtual ~MountCurlDevice();
 
     PushThreadData* CreatePushData(CURL* curl, const std::string& url, size_t offset);
-    PullThreadData* CreatePullData(CURL* curl, const std::string& url, bool append = false);
+    PullThreadData* CreatePullData(CURL* curl, const std::string& url, bool append = false, curl_off_t upload_size = -1);
 
     virtual bool Mount();
     virtual void curl_set_common_options(CURL* curl,  const std::string& url);

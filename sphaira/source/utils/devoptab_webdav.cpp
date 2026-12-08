@@ -581,7 +581,12 @@ ssize_t Device::devoptab_write(void *fd, const char *ptr, size_t len) {
 
     if (!file->push_pull_thread_data) {
         log_write("[WEBDAV] Creating upload thread data for file: %s\n", file->entry->path.c_str());
-        file->push_pull_thread_data = CreatePullData(this->transfer_curl, webdav_url(file->entry->path, false));
+        // avoid chunked PUT, which many webdav servers reject.
+        file->push_pull_thread_data = CreatePullData(
+            this->transfer_curl,
+            webdav_url(file->entry->path, false),
+            false,
+            static_cast<curl_off_t>(file->entry->st.st_size));
         if (!file->push_pull_thread_data) {
             log_write("[WEBDAV] Failed to create upload thread data for file: %s\n", file->entry->path.c_str());
             return -EIO;
