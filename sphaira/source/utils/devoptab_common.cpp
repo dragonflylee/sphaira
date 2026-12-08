@@ -1109,13 +1109,13 @@ size_t PushPullThreadData::progress_callback(void *clientp, curl_off_t dltotal, 
             return 1;
         }
 
-        // nothing yet.
-        if (!dlnow && !ulnow) {
+        // uploads can be paused before ulnow advances; downloads cannot.
+        if (!data->is_upload && !dlnow && !ulnow) {
             return 0;
         }
 
         // workout if this is a download or upload.
-        const auto is_download = dlnow > 0;
+        const auto is_download = !data->is_upload;
 
         if (is_download) {
             // no more data wanted, usually this is handled by curl using ranges.
@@ -1343,15 +1343,20 @@ PushThreadData* MountCurlDevice::CreatePushData(CURL* curl, const std::string& u
     return data;
 }
 
-PullThreadData* MountCurlDevice::CreatePullData(CURL* curl, const std::string& url, bool append) {
+PullThreadData* MountCurlDevice::CreatePullData(CURL* curl, const std::string& url, bool append, curl_off_t upload_size) {
     auto data = new PullThreadData{curl};
     if (!data) {
         log_write("[PUSH:PULL] Failed to allocate PullThreadData\n");
         return nullptr;
     }
 
+    data->is_upload = true;
+
     curl_set_common_options(curl, url);
     curl_easy_setopt(curl, CURLOPT_UPLOAD, 1L);
+    if (upload_size > 0) {
+        curl_easy_setopt(curl, CURLOPT_INFILESIZE_LARGE, upload_size);
+    }
     curl_easy_setopt(curl, CURLOPT_READFUNCTION, PullThreadData::pull_thread_callback);
     curl_easy_setopt(curl, CURLOPT_READDATA, (void *)data);
 
